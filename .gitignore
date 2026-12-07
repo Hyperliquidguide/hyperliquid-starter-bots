@@ -9,3 +9,5 @@ node_modules/
 build/
 *.egg-info/
 dist/
+.dev.vars
+.wrangler/

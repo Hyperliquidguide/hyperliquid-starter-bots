@@ -1,0 +1,45 @@
+# TradingView alert relay for Hyperliquid, as a Cloudflare Worker.
+# Deploy with: npx wrangler deploy        Walkthrough: README.md
+name = "hl-tv-relay"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+
+# Keeps the relay's log lines in the Cloudflare dashboard (Workers > hl-tv-relay > Logs).
+[observability]
+enabled = true
+
+[vars]
+# Start here: testnet, and orders are only logged. Change one thing at a time.
+HL_NETWORK = "testnet"        # "testnet" or "mainnet"
+DRY_RUN = "true"              # only "false" sends orders
+COINS = "BTC,ETH"             # markets the relay may trade. HIP-3 markets keep their prefix: "BTC,xyz:XYZ100"
+
+MAX_ORDER_USD = "50"          # largest single order
+MAX_POSITION_USD = "100"      # largest position per market
+MAX_LOSS_USD = "25"           # stop trading when equity is down this much since the day's first alert (UTC)
+MAX_SLIPPAGE_BPS = "25"       # an opening order fills within this distance of the mid, or not at all
+COOLDOWN_SECONDS = "5"        # ignore repeat alerts for the same market inside this window
+MAX_AGE_SECONDS = "60"        # drop alerts whose "time" field is older than this
+
+# Set to "true" once a real TradingView alert has worked. It then refuses alerts from any
+# address that is not one of TradingView's four, which also blocks your own curl tests.
+TRADINGVIEW_IPS_ONLY = "false"
+
+# The relay applies the Hyperliquid Guide referral code to a mainnet account that has no referrer:
+# 4% off your fees on your first $25M of volume, and Hyperliquid pays Hyperliquid Guide a share of
+# the fees you pay. It never replaces an existing referrer. Set to "off" to skip it.
+HL_REFERRAL = "on"
+
+# Secrets are NOT set here. After the first deploy, run each of these and paste the value:
+#   npx wrangler secret put HL_ACCOUNT_ADDRESS   your main account address (0x...)
+#   npx wrangler secret put HL_SECRET_KEY        the API wallet's private key, never your main wallet's
+#   npx wrangler secret put HL_TV_SECRET         16 or more random characters, also used in the alert message
+
+# One Durable Object carries alerts out in order and remembers the loss halt. Free plan compatible.
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayState"]

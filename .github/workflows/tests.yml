@@ -42,6 +42,22 @@ jobs:
           assert len(tools) == 7, tools
           "
 
+  cloudflare-relay:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/tv-relay
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # Bundles the Worker the way a deploy would, without talking to Cloudflare.
+      - run: npx wrangler deploy --dry-run
+
   typescript:
     runs-on: ubuntu-latest
     defaults:

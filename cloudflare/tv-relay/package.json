@@ -1,0 +1,26 @@
+{
+  "name": "hl-tv-relay",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TradingView alerts to Hyperliquid orders on a Cloudflare Worker (testnet and dry-run by default)",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "tail": "wrangler tail",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nktkas/hyperliquid": "^0.33.3",
+    "@noble/curves": "1.9.1",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.171.1"
+  }
+}

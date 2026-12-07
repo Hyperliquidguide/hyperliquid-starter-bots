@@ -104,6 +104,8 @@ The TradingView alert message is JSON:
 
 It listens on `127.0.0.1` and refuses a main-wallet key. TradingView needs a public HTTPS URL, so put a tunnel or a reverse proxy with TLS in front of it. Walkthrough: [TradingView alerts to Hyperliquid](https://hyperliquidguide.com/guides/trading/tradingview-alerts-to-hyperliquid).
 
+**No server to run it on?** [`cloudflare/tv-relay`](cloudflare/tv-relay) is the same relay as a Cloudflare Worker. It deploys with `npx wrangler deploy`, gets a public HTTPS address from Cloudflare, and fits inside Cloudflare's free plan. Same alert message, same caps, testnet and dry-run by default.
+
 <img src="assets/diagram-tv-webhook.svg" alt="TradingView relay: an alert posts JSON over HTTPS, the relay checks it, then sends a capped IOC order from an API wallet" width="100%">
 
 Every bot takes `--help` and `--dry-run`, and the strategy bots take `--run-seconds` (TWAP uses `--minutes`). HIP-3 markets use their dex prefix, for example `--coin xyz:XYZ100`.
@@ -211,14 +213,14 @@ Run `python -m scripts.setup_wallet --mainnet`, deposit USDC, and keep the defau
 - **Use an API wallet.** It can trade but can't withdraw. `setup_wallet` creates one, and the bots warn you if they're given your main key.
 - **Keys stay local.** `.env` is gitignored. Never paste a key into a chat, an issue or a commit.
 - **The risk limits are a floor.** Tighten them before you size up.
-- **The TradingView relay takes orders from the network.** It refuses a main-wallet key, checks a secret on every alert, trades only the markets you list and stays on `127.0.0.1` unless you pass `--host`. Never expose it over plain HTTP.
+- **The TradingView relay takes orders from the network.** It refuses a main-wallet key, checks a secret on every alert, trades only the markets you list and stays on `127.0.0.1` unless you pass `--host`. Never expose it over plain HTTP. The Cloudflare version keeps the API wallet key as an encrypted secret in your own Cloudflare account.
 - **Exits that live on the exchange keep working.** The scalper's stop-loss still fires if your machine dies. The market maker and grid bots cancel their orders when they exit.
 
 ## Referral disclosure
 
 If your account has no referrer yet and has traded less than about $10K, `setup_wallet` and the bots apply the Hyperliquid Guide referral code `CONCEPT211`. Under Hyperliquid's referral program you get **4% off trading fees on your first $25M of volume**, and Hyperliquid pays Hyperliquid Guide a share of the fees you pay. You pay less, not more. It never replaces an existing referrer, and it's skipped on testnet.
 
-To opt out, set `HL_REFERRAL=off` in `.env`. To use a different code, set `HL_REFERRAL_CODE`.
+To opt out, set `HL_REFERRAL=off` in `.env` (for the Cloudflare relay, `HL_REFERRAL = "off"` in its `wrangler.toml`). To use a different code, set `HL_REFERRAL_CODE`.
 
 ## Tests
 
@@ -226,7 +228,7 @@ To opt out, set `HL_REFERRAL=off` in `.env`. To use a different code, set `HL_RE
 python -m pytest
 ```
 
-They run offline with no keys. CI runs them on Python 3.10 and 3.12.
+They run offline with no keys. CI runs them on Python 3.10 and 3.12. The TypeScript starter and the Cloudflare relay have their own `npm test`.
 
 ## More from Hyperliquid Guide
 

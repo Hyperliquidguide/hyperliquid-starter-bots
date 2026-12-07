@@ -26,7 +26,7 @@ from mcp.server.fastmcp import FastMCP
 API = {"mainnet": "https://api.hyperliquid.xyz/info", "testnet": "https://api.hyperliquid-testnet.xyz/info"}
 SITE = "https://hyperliquidguide.com"
 REPO = "https://github.com/Hyperliquidguide/hyperliquid-starter-bots"
-BOTS = ("market_maker", "scalper", "grid", "funding_arb", "twap")
+BOTS = ("market_maker", "scalper", "grid", "funding_arb", "twap", "tv_webhook")
 REFERRAL_VOLUME_CUTOFF = 10_000.0
 
 mcp = FastMCP(
@@ -212,7 +212,7 @@ def quickstart() -> str:
 
 @mcp.tool()
 def starter_bot(kind: str) -> str:
-    """Source code of one starter bot (market_maker, scalper, grid, funding_arb, twap) from the open-source
+    """Source code of one starter bot (market_maker, scalper, grid, funding_arb, twap, tv_webhook) from the open-source
     hyperliquid-starter-bots repo, with how to run it. The bots depend on the repo's hlbots package,
     so clone the repo rather than copying a single file."""
     if kind not in BOTS:
@@ -221,9 +221,10 @@ def starter_bot(kind: str) -> str:
         src = resources.files("bots").joinpath(f"{kind}.py").read_text(encoding="utf-8")
     except (ModuleNotFoundError, FileNotFoundError):
         src = (Path(__file__).resolve().parent.parent / "bots" / f"{kind}.py").read_text(encoding="utf-8")
+    args = "--coins BTC " if kind == "tv_webhook" else ""  # the relay needs its market list
     header = (
         f"# Run it:\n#   git clone {REPO}\n#   cd hyperliquid-starter-bots && pip install -r requirements.txt\n"
-        f"#   python -m scripts.setup_wallet   # testnet API wallet\n#   python -m bots.{kind} --dry-run\n"
+        f"#   python -m scripts.setup_wallet   # testnet API wallet\n#   python -m bots.{kind} {args}--dry-run\n"
         "# No returns are promised. Testnet first.\n\n"
     )
     return header + src

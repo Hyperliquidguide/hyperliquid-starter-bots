@@ -10,7 +10,7 @@ Hyperliquid reference tools for coding agents. Read-only by default: it holds no
 | `explain_error(message)` | Cause and fix for a Hyperliquid rejection |
 | `account_status(address)` | Equity, positions, fee rates, referral status and whether a code can still be added |
 | `quickstart()` | The agent quickstart (endpoints, rounding, errors, fees, rate limits) |
-| `starter_bot(kind)` | Source of `market_maker`, `scalper`, `grid`, `funding_arb` or `twap` |
+| `starter_bot(kind)` | Source of `market_maker`, `scalper`, `grid`, `funding_arb`, `twap` or `tv_webhook` |
 
 ## Opt-in order tools
 

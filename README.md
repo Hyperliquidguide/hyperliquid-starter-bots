@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <b>Four small, readable trading bots and a TWAP executor for <a href="https://app.hyperliquid.xyz/join/CONCEPT211">Hyperliquid</a>.</b><br>
+  <b>Four small, readable trading bots, a TWAP executor and a TradingView alert relay for <a href="https://app.hyperliquid.xyz/join/CONCEPT211">Hyperliquid</a>.</b><br>
   Run one on testnet in five minutes, then have your coding agent turn it into your own strategy.
 </p>
 
@@ -86,6 +86,25 @@ python -m bots.twap --coin ETH --side buy --total-usd 300 --minutes 30 --limit-p
 ```
 
 <img src="assets/diagram-twap.svg" alt="TWAP slices: post-only first, then a capped IOC catch-up" width="100%">
+
+### TradingView relay · `bots/tv_webhook.py`
+
+Plumbing rather than a strategy: a small webhook server that turns your TradingView alerts into Hyperliquid orders. An alert can ask for one order (`buy`, `sell`, `close`) or name the position a strategy wants (`long`, `short`, `flat`), and the relay trades the difference. It only trades the markets in `--coins`, caps every order and position, and sends IOC limits within `--max-slippage-bps` of the mid.
+
+```bash
+# .env: HL_TV_SECRET=<16 or more random characters>
+python -m bots.tv_webhook --coins BTC,ETH --dry-run
+```
+
+The TradingView alert message is JSON:
+
+```json
+{"secret": "<your secret>", "coin": "BTC", "target": "{{strategy.market_position}}", "usd": 25, "time": "{{timenow}}"}
+```
+
+It listens on `127.0.0.1` and refuses a main-wallet key. TradingView needs a public HTTPS URL, so put a tunnel or a reverse proxy with TLS in front of it. Walkthrough: [TradingView alerts to Hyperliquid](https://hyperliquidguide.com/guides/trading/tradingview-alerts-to-hyperliquid).
+
+<img src="assets/diagram-tv-webhook.svg" alt="TradingView relay: an alert posts JSON over HTTPS, the relay checks it, then sends a capped IOC order from an API wallet" width="100%">
 
 Every bot takes `--help` and `--dry-run`, and the strategy bots take `--run-seconds` (TWAP uses `--minutes`). HIP-3 markets use their dex prefix, for example `--coin xyz:XYZ100`.
 
@@ -192,6 +211,7 @@ Run `python -m scripts.setup_wallet --mainnet`, deposit USDC, and keep the defau
 - **Use an API wallet.** It can trade but can't withdraw. `setup_wallet` creates one, and the bots warn you if they're given your main key.
 - **Keys stay local.** `.env` is gitignored. Never paste a key into a chat, an issue or a commit.
 - **The risk limits are a floor.** Tighten them before you size up.
+- **The TradingView relay takes orders from the network.** It refuses a main-wallet key, checks a secret on every alert, trades only the markets you list and stays on `127.0.0.1` unless you pass `--host`. Never expose it over plain HTTP.
 - **Exits that live on the exchange keep working.** The scalper's stop-loss still fires if your machine dies. The market maker and grid bots cancel their orders when they exit.
 
 ## Referral disclosure

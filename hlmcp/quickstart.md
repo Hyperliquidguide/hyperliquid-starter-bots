@@ -18,7 +18,7 @@ python -m bots.market_maker --coin BTC --dry-run
 
 TypeScript instead? `ts/` in the same repo is a market maker on `@nktkas/hyperliquid` (`cd ts && npm install && npm run mm -- --coin BTC --dry-run`).
 
-The repo's `AGENTS.md` lists the layout and the rules for adding a strategy. Bots included: `market_maker`, `scalper`, `grid`, `funding_arb`, plus `twap` (maker-first sliced execution). Each supports `--dry-run` (the strategy bots also take `--run-seconds`; TWAP uses `--minutes`), runs on testnet unless `HL_NETWORK=mainnet`, and enforces max order size, max position and a daily loss stop.
+The repo's `AGENTS.md` lists the layout and the rules for adding a strategy. Bots included: `market_maker`, `scalper`, `grid`, `funding_arb`, plus `twap` (maker-first sliced execution) and `tv_webhook` (a relay that turns TradingView alerts into capped orders). Each supports `--dry-run` (the strategy bots also take `--run-seconds`; TWAP uses `--minutes`), runs on testnet unless `HL_NETWORK=mainnet`, and enforces max order size, max position and a daily loss stop.
 
 ## MCP server and Agent Skill
 

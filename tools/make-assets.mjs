@@ -279,6 +279,31 @@ ${box(600, 80, 220, 'Price-neutral', 'gains on one leg offset the other', C.acce
   console.log('wrote diagram-twap.svg');
 }
 
+{ // tv relay: alert -> public HTTPS -> relay checks -> capped IOC on Hyperliquid
+  const W = 860, H = 300, y = 70, bh = 84;
+  const boxes = [
+    { x: 40, w: 170, c: C.dim, t: 'TradingView', l: ['alert fires and', 'posts JSON'] },
+    { x: 250, w: 150, c: C.dim, t: 'HTTPS', l: ['tunnel or', 'reverse proxy'] },
+    { x: 440, w: 200, c: C.amber, t: 'Relay checks', l: ['secret, market list,', 'age, caps, loss stop'] },
+    { x: 680, w: 140, c: C.green, t: 'Hyperliquid', l: ['IOC limit from', 'an API wallet'] },
+  ];
+  let body = '';
+  boxes.forEach((b, i) => {
+    body += `<rect x="${b.x}" y="${y}" width="${b.w}" height="${bh}" rx="8" fill="${b.c}" fill-opacity=".12" stroke="${b.c}" stroke-opacity=".8"/>`;
+    body += `<text x="${b.x + b.w / 2}" y="${y + 28}" text-anchor="middle" fill="${C.text}" font-size="14" font-weight="700">${b.t}</text>`;
+    b.l.forEach((line, j) => { body += `<text x="${b.x + b.w / 2}" y="${y + 50 + j * 16}" text-anchor="middle" fill="${C.dim}" font-size="12">${line}</text>`; });
+    if (i < boxes.length - 1) {
+      const ax = b.x + b.w + 6, bx = boxes[i + 1].x - 6, ay = y + bh / 2;
+      body += `<line x1="${ax}" y1="${ay}" x2="${bx - 6}" y2="${ay}" stroke="${C.dim}" stroke-width="1.5"/><path d="M${bx - 8} ${ay - 5} L${bx} ${ay} L${bx - 8} ${ay + 5} Z" fill="${C.dim}"/>`;
+    }
+  });
+  body += `<rect x="40" y="186" width="14" height="14" rx="3" fill="${C.amber}" fill-opacity=".6"/><text x="62" y="198" fill="${C.text}" font-size="13">An alert that fails any check is dropped and logged. Nothing is retried.</text>`;
+  body += `<rect x="40" y="212" width="14" height="14" rx="3" fill="${C.green}" fill-opacity=".5"/><text x="62" y="224" fill="${C.text}" font-size="13">The API wallet can trade but cannot withdraw. A main-wallet key is refused.</text>`;
+  body += `<text x="40" y="258" fill="${C.dim}" font-size="12">Plumbing, not a strategy: it places the orders your own alerts ask for, inside limits you set.</text>`;
+  fs.writeFileSync(path.join(OUT, 'diagram-tv-webhook.svg'), frame(W, H, 'TradingView relay: alert in, capped order out', body, 'TradingView alert relay diagram'));
+  console.log('wrote diagram-tv-webhook.svg');
+}
+
 // Static copy of the terminal demo for web pages, where an animation that starts blank looks broken.
 {
   const anim = fs.readFileSync(path.join(OUT, 'terminal-demo.svg'), 'utf8');

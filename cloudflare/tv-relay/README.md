@@ -4,6 +4,8 @@ The same TradingView alert relay as [`bots/tv_webhook.py`](../../bots/tv_webhook
 
 It is plumbing, not a strategy. It places the orders your alerts ask for, inside the caps you set, and nothing else. Read the [disclaimer](../../DISCLAIMER.md) first. This project is not affiliated with Hyperliquid, TradingView or Cloudflare.
 
+The same walkthrough with screenshots: [TradingView alerts to Hyperliquid](https://hyperliquidguide.com/guides/trading/tradingview-alerts-to-hyperliquid).
+
 ## What you need
 
 - A free [Cloudflare](https://dash.cloudflare.com/sign-up) account.
@@ -11,7 +13,7 @@ It is plumbing, not a strategy. It places the orders your alerts ask for, inside
 - A Hyperliquid account with an **API wallet** (step 1).
 - A TradingView plan that includes webhook alerts, with two-factor authentication turned on.
 
-## Setup, about ten minutes
+## Setup
 
 Everything starts on **testnet** with **orders only logged**. You turn each of those off yourself, one at a time.
 

@@ -35,4 +35,4 @@ In both cases, tick **Webhook URL** on the Notifications tab and paste your rela
 - The secret travels inside the alert message. Anyone who can see your alert can see it, so keep alerts private and change the secret if you ever share a screenshot of one.
 - Start with `test_signal` on a 1-minute chart while the relay is in dry-run, and delete that alert when you are done.
 
-The full walkthrough, with screenshots of each TradingView screen: [TradingView alerts to Hyperliquid](https://hyperliquidguide.com/guides/trading/tradingview-alerts-to-hyperliquid).
+The full walkthrough: [TradingView alerts to Hyperliquid](https://hyperliquidguide.com/guides/trading/tradingview-alerts-to-hyperliquid).

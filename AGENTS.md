@@ -13,6 +13,7 @@ Instructions for coding agents (Claude Code, Codex, Cursor and others) working i
 - `bots/` holds one file per strategy, each runnable with `python -m bots.<name>`.
 - `ts/` is a TypeScript market maker on `@nktkas/hyperliquid` (`npm run mm`), with its own `src/lib.ts` mirroring `hlbots/`. Keep both in step when you change a shared rule (rounding, referral, risk).
 - `cloudflare/tv-relay/` is the TradingView relay as a Cloudflare Worker (`npx wrangler deploy`). Its rules live in `src/core.ts` and mirror `bots/tv_webhook.py`; keep both in step.
+- `tradingview/` holds three Pine Script v6 templates that send the relay's alert message. They are pasted into TradingView's Pine Editor by hand; nothing in this repo compiles or runs them.
 - `scripts/` holds one-off tools (`setup_wallet`, `check_account`).
 - `tests/` holds offline tests. Pure strategy logic (signals, quote math) belongs in plain functions so it can be tested without a network.
 

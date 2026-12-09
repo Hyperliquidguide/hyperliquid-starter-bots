@@ -106,6 +106,8 @@ It listens on `127.0.0.1` and refuses a main-wallet key. TradingView needs a pub
 
 **No server to run it on?** [`cloudflare/tv-relay`](cloudflare/tv-relay) is the same relay as a Cloudflare Worker. It deploys with `npx wrangler deploy`, gets a public HTTPS address from Cloudflare, and fits inside Cloudflare's free plan. Same alert message, same caps, testnet and dry-run by default.
 
+**No Pine script yet?** [`tradingview/`](tradingview) has three Pine Script v6 files to paste into TradingView's Pine Editor: a test signal, an indicator that writes the alert message itself, and an EMA cross strategy with an ATR stop.
+
 <img src="assets/diagram-tv-webhook.svg" alt="TradingView relay: an alert posts JSON over HTTPS, the relay checks it, then sends a capped IOC order from an API wallet" width="100%">
 
 Every bot takes `--help` and `--dry-run`, and the strategy bots take `--run-seconds` (TWAP uses `--minutes`). HIP-3 markets use their dex prefix, for example `--coin xyz:XYZ100`.

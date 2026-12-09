@@ -1,0 +1,43 @@
+// Position-target alerts as JSON, for a webhook relay.
+// MIT license. Teaching code with no proven edge. Test on testnet first.
+//
+// The script decides what position it wants (long, short or flat) and sends one JSON alert
+// each time that changes. Replace the "Signal" block with your own logic and keep the rest.
+//
+// Create the alert with Condition = this indicator, "Any alert() function call",
+// and leave the Message box as it is. The message comes from the script.
+//@version=6
+indicator("HyperliquidGuide.com: EMA Target Alerts (JSON Webhook)", shorttitle = "HLG target alerts", overlay = true)
+
+// ---------- What the alert says ----------
+string secret = input.string("", "Secret", group = "Webhook message", tooltip = "The shared secret your webhook receiver checks. Never a wallet key or a password.")
+string coin = input.string("BTC", "Market", group = "Webhook message", tooltip = "The market name your receiver expects, typed by hand. It is usually not the chart's ticker.")
+float usd = input.float(25, "Position size (USD)", minval = 10, group = "Webhook message")
+bool allowShort = input.bool(true, "Send short targets", group = "Webhook message", tooltip = "Off: the script goes flat where it would have gone short.")
+
+// ---------- Signal: replace this block with your own ----------
+int fastLen = input.int(20, "Fast EMA", minval = 1, group = "Signal")
+int slowLen = input.int(50, "Slow EMA", minval = 2, group = "Signal")
+float fast = ta.ema(close, fastLen)
+float slow = ta.ema(close, slowLen)
+bool wantLong = fast > slow
+bool wantShort = fast < slow
+// ---------- end of signal ----------
+
+// The position the signal wants on this bar: 1 long, -1 short, 0 flat.
+int want = wantLong ? 1 : (wantShort and allowShort ? -1 : 0)
+bool changed = bar_index > 0 and want != want[1]
+
+// One JSON object per alert. The time lets the receiver drop a late or replayed alert.
+jsonMessage(string target) =>
+    string stamp = str.format_time(timenow, "yyyy-MM-dd'T'HH:mm:ss'Z'", "UTC")
+    '{"secret":"' + secret + '","coin":"' + coin + '","target":"' + target + '","usd":' + str.tostring(usd) + ',"time":"' + stamp + '"}'
+
+if changed
+    alert(jsonMessage(want == 1 ? "long" : (want == -1 ? "short" : "flat")), alert.freq_once_per_bar_close)
+
+plot(fast, "Fast EMA", color = color.teal)
+plot(slow, "Slow EMA", color = color.orange)
+plotshape(changed and want == 1, "Target long", shape.triangleup, location.belowbar, color.teal, size = size.small)
+plotshape(changed and want == -1, "Target short", shape.triangledown, location.abovebar, color.red, size = size.small)
+plotshape(changed and want == 0, "Target flat", shape.circle, location.abovebar, color.gray, size = size.tiny)
